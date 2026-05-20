@@ -1,0 +1,121 @@
+# Teams Traffic Light — example configuration
+#
+# Copy this file to ./config.toml (or %APPDATA%/teamTrafficLight/config.toml)
+# and edit to taste. The utility loads the first config it finds in this
+# order: --config flag, ./config.toml, %APPDATA%/teamTrafficLight/config.toml,
+# then this packaged default.
+
+# Polling cadence in seconds. Must be an integer >= 1.
+poll_interval_seconds = 5
+
+# Optional bulb selector. If both label and mac are set, label wins.
+# If neither is set (the default), the first LIFX bulb discovered on the
+# LAN is used and its label is logged at startup.
+# [bulb]
+# label = "Office"
+# mac   = "d0:73:d5:xx:xx:xx"
+
+# ---------------------------------------------------------------------------
+# Default condition -> color mapping (from spec.md §7).
+#
+# File order = match order. First condition whose triggers all match wins.
+#
+# Allowed values:
+#   presence : Available | Busy | Away | BeRightBack | DoNotDisturb |
+#              Offline | Focusing | Presenting | InAMeeting | OnThePhone | "*"
+#   in_call  : "yes" | "no" | "any"
+#   camera   : "on"  | "off" | "any"
+#   color    : "red" | "orange" | "yellow" | "green" | "cyan" | "blue" |
+#              "purple" | "pink" | "off" | [r, g, b]
+# ---------------------------------------------------------------------------
+
+# 1. Presenting — always red, regardless of call/camera state.
+[[conditions]]
+name     = "presenting"
+presence = "Presenting"
+in_call  = "any"
+camera   = "any"
+color    = "red"
+
+# 2. Active call with camera on - red, regardless of presence.
+[[conditions]]
+name     = "in_call_camera_on"
+presence = "*"
+in_call  = "yes"
+camera   = "on"
+color    = "red"
+
+# 3. Active call, mic only (camera off) - yellow, regardless of presence.
+[[conditions]]
+name     = "in_call_mic_only"
+presence = "*"
+in_call  = "yes"
+camera   = "off"
+color    = "yellow"
+
+# 4. Do Not Disturb — red.
+[[conditions]]
+name     = "do_not_disturb"
+presence = "DoNotDisturb"
+in_call  = "any"
+camera   = "any"
+color    = "red"
+
+# 5. Focusing — purple.
+[[conditions]]
+name     = "focusing"
+presence = "Focusing"
+in_call  = "any"
+camera   = "any"
+color    = "purple"
+
+# 6. Busy and not in a call — orange.
+[[conditions]]
+name     = "busy"
+presence = "Busy"
+in_call  = "no"
+camera   = "any"
+color    = "orange"
+
+# 7. Away — yellow.
+[[conditions]]
+name     = "away"
+presence = "Away"
+in_call  = "any"
+camera   = "any"
+color    = "yellow"
+
+# 8. Be Right Back — yellow.
+[[conditions]]
+name     = "be_right_back"
+presence = "BeRightBack"
+in_call  = "any"
+camera   = "any"
+color    = "yellow"
+
+# 9. Available and not in a call — green.
+[[conditions]]
+name     = "available"
+presence = "Available"
+in_call  = "no"
+camera   = "any"
+color    = "green"
+
+# 10. Offline — power the bulb off. (When the Teams process is not running
+# the resolver forces presence to Offline, so this row also covers
+# "Teams not running" per spec §7.)
+[[conditions]]
+name     = "offline"
+presence = "Offline"
+in_call  = "any"
+camera   = "any"
+color    = "off"
+
+# 11. Catch-all "unknown" — blue. Presence "*" matches anything that fell
+# through, including unparseable state.
+[[conditions]]
+name     = "unknown"
+presence = "*"
+in_call  = "any"
+camera   = "any"
+color    = "blue"

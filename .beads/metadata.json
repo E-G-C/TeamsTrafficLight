@@ -1,0 +1,8 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "server",
+  "dolt_server_port": 3308,
+  "dolt_database": "teamTrafficLight",
+  "project_id": "7738ab26-1ada-4ad8-b6d5-7b2d077b00b5"
+}
